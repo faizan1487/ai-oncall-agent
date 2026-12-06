@@ -62,9 +62,6 @@ services:
 
   n8n:
     image: n8nio/n8n:2.50.7
-    env_file:
-      - path: .env
-        required: false
     environment:
       N8N_HOST: localhost
       WEBHOOK_URL: http://localhost:5678/
@@ -72,6 +69,8 @@ services:
       N8N_DIAGNOSTICS_ENABLED: "false"
       N8N_SECURE_COOKIE: "false"
       GENERIC_TIMEZONE: UTC
+      CODE_ENABLE_STDOUT: "true"
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
     volumes:
       - n8n_data:/home/node/.n8n
       - ./n8n/workflows:/workflows:ro

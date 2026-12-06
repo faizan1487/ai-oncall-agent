@@ -1,0 +1,53 @@
+{
+  "id": "aiOncallApprove1",
+  "name": "ai-oncall-agent: approve rollback",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "b1",
+      "name": "Approve link webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "7c1f6c1e-1d1a-4c55-9a0e-1a2b3c4d5e02",
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "approve-rollback",
+        "responseMode": "lastNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "b2",
+      "name": "Log approval",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const q = $json.query || {};\nconst record = {\n  message: 'rollback approved by human',\n  rollback_to: q.to || null,\n  approved_at: new Date().toISOString(),\n  note: 'v1 only logs the approval; no rollback is performed',\n};\nconsole.log('[ai-oncall-agent] ' + JSON.stringify(record));\nreturn [{ json: record }];"
+      }
+    }
+  ],
+  "connections": {
+    "Approve link webhook": {
+      "main": [
+        [
+          {
+            "node": "Log approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
