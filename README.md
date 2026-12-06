@@ -51,6 +51,8 @@ The three fetch nodes run in parallel. If one fails, the agent records the error
 carries on, and says in the summary which data was missing. If the LLM call fails,
 it falls back to the rule-based summary.
 
+<img width="1625" height="1230" alt="AI OnCall Helper Architecture" src="https://github.com/user-attachments/assets/33141b6c-511b-41e2-875c-12aec1437048" />
+
 ## Parts
 
 | Folder | What it is |
