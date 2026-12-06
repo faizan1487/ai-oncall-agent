@@ -16,6 +16,8 @@ human decides.
 Everything runs locally in Docker Compose. The only cost is LLM calls, and with
 `MOCK_LLM=true` (the default) there are none.
 
+The demo runs in rule-based mode (`MOCK_LLM=true`); the real Claude path is built and covered by tests (`agent/tests/test_graph.py`).
+
 ## Architecture
 
 ```mermaid
