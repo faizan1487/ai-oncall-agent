@@ -1,0 +1,82 @@
+name: ai-oncall-agent
+
+services:
+  demo-api:
+    build: ./demo-api
+    environment:
+      APP_VERSION: ${APP_VERSION:-1.0}
+    ports:
+      - "8000:8000"
+
+  loadgen:
+    build: ./loadgen
+    environment:
+      TARGET_URL: http://demo-api:8000/items
+      RPS: "4"
+    depends_on: [demo-api]
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro
+    ports:
+      - "9090:9090"
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.0
+    volumes:
+      - ./monitoring/alertmanager:/etc/alertmanager:ro
+    ports:
+      - "9093:9093"
+
+  loki:
+    image: grafana/loki:3.3.2
+    command: -config.file=/etc/loki/loki.yml
+    volumes:
+      - ./monitoring/loki:/etc/loki:ro
+    ports:
+      - "3100:3100"
+
+  promtail:
+    image: grafana/promtail:3.3.2
+    command: -config.file=/etc/promtail/promtail.yml
+    volumes:
+      - ./monitoring/promtail:/etc/promtail:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on: [loki]
+
+  agent:
+    build: ./agent
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PROMETHEUS_URL: http://prometheus:9090
+      LOKI_URL: http://loki:3100
+      DEPLOYS_FILE: /data/deploys.jsonl
+      MOCK_LLM: ${MOCK_LLM:-true}
+    volumes:
+      - ./data:/data:ro
+    ports:
+      - "8080:8080"
+
+  n8n:
+    image: n8nio/n8n:2.50.7
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      N8N_HOST: localhost
+      WEBHOOK_URL: http://localhost:5678/
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_SECURE_COOKIE: "false"
+      GENERIC_TIMEZONE: UTC
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro
+    ports:
+      - "5678:5678"
+
+volumes:
+  n8n_data:
