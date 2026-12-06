@@ -10,7 +10,7 @@ dashboard, find the errors in the logs, check what was deployed. This project do
 those steps automatically, so the person on call starts from a summary instead of
 from nothing.
 
-<img width="2880" height="1800" alt="image" src="https://github.com/user-attachments/assets/0d392650-089a-4ec8-bb04-9966645fcd78" />
+![Slack incident summary from the agent](docs/slack-alert.png)
 
 
 The agent is **read-only**. It never restarts, rolls back or changes anything. A
