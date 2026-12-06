@@ -1,0 +1,15 @@
+groups:
+  - name: demo-api
+    rules:
+      - alert: DemoApiHighErrorRate
+        expr: |
+          sum(rate(http_requests_total{job="demo-api",path="/items",status=~"5.."}[1m]))
+            /
+          sum(rate(http_requests_total{job="demo-api",path="/items"}[1m])) > 0.05
+        for: 1m
+        labels:
+          severity: page
+          service: demo-api
+        annotations:
+          summary: "demo-api error rate above 5%"
+          description: "5xx ratio on GET /items is {{ $value | humanizePercentage }} for over 1 minute."
